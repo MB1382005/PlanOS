@@ -1,0 +1,18 @@
+# Dependencies & builds
+node_modules/
+app/dist/
+__pycache__/
+*.pyc
+
+# Local runtime & secrets
+.app_profile/
+tracker/local_data.db
+tracker/.env
+app/.env
+*.log
+
+# Android build artifacts
+app/android/.gradle/
+app/android/build/
+app/android/app/build/
+app/android/local.properties
