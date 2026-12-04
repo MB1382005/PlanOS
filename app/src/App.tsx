@@ -1,8 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   LayoutDashboard,
-  CheckSquare,
-  MonitorSmartphone,
+  CalendarCheck,
   BarChart3,
   Settings,
   Bell,
@@ -16,10 +15,9 @@ import {
   Volume2,
   ShieldCheck,
   RefreshCw,
-  Flame,
-  StickyNote,
   BookOpen,
   Moon,
+  X,
 } from 'lucide-react';
 import {
   ACTIVITY_CAT_META,
@@ -84,18 +82,15 @@ import {
   PrayerTimes,
 } from './components/IslamicView';
 
-type Tab =
-  | 'dashboard'
-  | 'tasks'
-  | 'islamic'
-  | 'habits'
-  | 'notes'
-  | 'monitor'
-  | 'report'
-  | 'settings';
+type MainTab = 'home' | 'plan' | 'insights' | 'islamic' | 'settings';
+type PlanSub = 'tasks' | 'habits' | 'timetable';
+type InsightsSub = 'monitor' | 'report' | 'goals_notes';
 
 export function App() {
-  const [tab, setTab] = useState<Tab>('dashboard');
+  const [tab, setTab] = useState<MainTab>('home');
+  const [planSub, setPlanSub] = useState<PlanSub>('tasks');
+  const [insightsSub, setInsightsSub] = useState<InsightsSub>('monitor');
+
   const [tasks, setTasks] = useState<Task[]>([]);
   const [activities, setActivities] = useState<ActivitySummary[]>([]);
   const [devices, setDevices] = useState<DeviceStatus[]>([]);
@@ -108,8 +103,18 @@ export function App() {
   const [reflection, setReflection] = useState('');
   const [journalSaved, setJournalSaved] = useState(false);
   const [celebrating, setCelebrating] = useState(false);
+
   const [catFilter, setCatFilter] = useState<LifeCategory | 'all'>('all');
   const [deviceFilter, setDeviceFilter] = useState<'all' | 'laptop' | 'phone'>('all');
+
+  // Quick-Add Task Modal
+  const [showAddModal, setShowAddModal] = useState(false);
+  const [newTitle, setNewTitle] = useState('');
+  const [newCategory, setNewCategory] = useState<LifeCategory>('work');
+  const [newPriority, setNewPriority] = useState<Priority>('medium');
+  const [newTime, setNewTime] = useState('');
+  const [newAlarm, setNewAlarm] = useState(true);
+  const [newRecurring, setNewRecurring] = useState(false);
 
   // Islamic Prayer Times & Alarms (kept in Arabic)
   const [cityIdx, setCityIdx] = useState<number>(() =>
@@ -119,14 +124,6 @@ export function App() {
   const [prayerAlarmsEnabled, setPrayerAlarmsEnabled] = useState<boolean>(
     () => localStorage.getItem('planos_prayer_alarms') !== 'false'
   );
-
-  // New Task Form
-  const [newTitle, setNewTitle] = useState('');
-  const [newCategory, setNewCategory] = useState<LifeCategory>('work');
-  const [newPriority, setNewPriority] = useState<Priority>('medium');
-  const [newTime, setNewTime] = useState('');
-  const [newAlarm, setNewAlarm] = useState(true);
-  const [newRecurring, setNewRecurring] = useState(false);
 
   // Settings
   const cfg = getSupabaseConfig();
@@ -223,7 +220,7 @@ export function App() {
     return () => clearInterval(interval);
   }, [loadAll]);
 
-  // Fetch daily prayer times (cached per day + city)
+  // Fetch daily prayer times
   useEffect(() => {
     const cityObj = ISLAMIC_CITIES[cityIdx] || ISLAMIC_CITIES[0];
     const todayStr = new Date().toISOString().slice(0, 10);
@@ -256,7 +253,7 @@ export function App() {
       .catch(() => {});
   }, [cityIdx]);
 
-  // Check task, timetable, and prayer alarms every 15 seconds
+  // Alarms checker
   useEffect(() => {
     const checkAlarms = () => {
       const now = new Date();
@@ -322,6 +319,19 @@ export function App() {
     [tasks, activities]
   );
 
+  const nextPrayerChip = useMemo(() => {
+    if (!prayerTimes) return null;
+    const now = new Date();
+    const nowMins = now.getHours() * 60 + now.getMinutes();
+    for (const p of PRAYER_NAMES_AR) {
+      const tStr = prayerTimes[p.key]?.slice(0, 5);
+      if (!tStr) continue;
+      const [h, m] = tStr.split(':').map(Number);
+      if (h * 60 + m > nowMins) return `${p.label} ${tStr}`;
+    }
+    return `الفجر ${prayerTimes.Fajr?.slice(0, 5)}`;
+  }, [prayerTimes]);
+
   const handleAddTask = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newTitle.trim()) return;
@@ -339,6 +349,7 @@ export function App() {
     });
     setNewTitle('');
     setNewTime('');
+    setShowAddModal(false);
     loadAll();
   };
 
@@ -367,7 +378,6 @@ export function App() {
   const filteredTasks = tasks.filter(
     (t) => catFilter === 'all' || t.category === catFilter
   );
-
   const filteredActivities = activities.filter(
     (a) => deviceFilter === 'all' || a.device_type === deviceFilter
   );
@@ -381,18 +391,18 @@ export function App() {
     ? 'idle'
     : laptopStatus?.current_category || 'neutral';
 
-  const navItems: { id: Tab; label: string; icon: React.ReactNode }[] = [
-    { id: 'dashboard', label: 'Today', icon: <LayoutDashboard size={19} /> },
-    { id: 'tasks', label: 'Tasks & Alarms', icon: <CheckSquare size={19} /> },
-    { id: 'islamic', label: 'الصلاة والدين', icon: <Moon size={19} /> },
-    { id: 'habits', label: 'Habits & Schedule', icon: <Flame size={19} /> },
-    { id: 'notes', label: 'Notes & Goals', icon: <StickyNote size={19} /> },
-    { id: 'monitor', label: 'Device Monitor', icon: <MonitorSmartphone size={19} /> },
-    { id: 'report', label: 'Daily Report', icon: <BarChart3 size={19} /> },
+  // Clean 5-tab navigation (fits both Desktop Sidebar and Mobile Floating Dock!)
+  const navItems: { id: MainTab; label: string; icon: React.ReactNode }[] = [
+    { id: 'home', label: 'Home', icon: <LayoutDashboard size={19} /> },
+    { id: 'plan', label: 'Plan', icon: <CalendarCheck size={19} /> },
+    { id: 'insights', label: 'Insights', icon: <BarChart3 size={19} /> },
+    { id: 'islamic', label: 'الصلاة', icon: <Moon size={19} /> },
     { id: 'settings', label: 'Settings', icon: <Settings size={19} /> },
   ];
 
   const sbConnected = Boolean(getSupabaseClient());
+  const hr = new Date().getHours();
+  const greeting = hr < 12 ? 'Good Morning' : hr < 18 ? 'Good Afternoon' : 'Good Evening';
 
   return (
     <div className="app-shell">
@@ -401,12 +411,15 @@ export function App() {
         <div className="brand">
           <div className="brand-icon">P</div>
           <div>
-            <div style={{ fontWeight: 800, fontSize: 17 }}>PlanOS</div>
-            <div style={{ fontSize: 11, color: '#94a3b8' }}>
+            <div style={{ fontWeight: 800, fontSize: 16, letterSpacing: '-0.02em' }}>
+              PlanOS
+            </div>
+            <div style={{ fontSize: 11, color: '#64748b' }}>
               {sbConnected ? '🟢 Cloud Synced' : '🟡 Local Mode'}
             </div>
           </div>
         </div>
+
         {navItems.map((item) => (
           <button
             key={item.id}
@@ -417,26 +430,40 @@ export function App() {
             <span>{item.label}</span>
           </button>
         ))}
+
+        <div style={{ marginTop: 'auto', paddingTop: 14, borderTop: '1px solid var(--border)' }}>
+          <button
+            className="btn btn-primary"
+            style={{ width: '100%' }}
+            onClick={() => setShowAddModal(true)}
+          >
+            <Plus size={16} /> New Task
+          </button>
+        </div>
       </aside>
 
-      {/* Main Area */}
+      {/* Main Content */}
       <main className="main-content">
-        {/* Top Header */}
-        <div
+        {/* Clean Top Header */}
+        <header
           style={{
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
-            marginBottom: 20,
+            marginBottom: 22,
             flexWrap: 'wrap',
             gap: 12,
           }}
         >
           <div>
-            <h1 style={{ fontSize: 22, fontWeight: 800 }}>
-              {navItems.find((n) => n.id === tab)?.label}
+            <h1 style={{ fontSize: 24, fontWeight: 800, letterSpacing: '-0.02em' }}>
+              {tab === 'home'
+                ? greeting
+                : tab === 'islamic'
+                ? 'الصلاة والدين 🕌'
+                : navItems.find((n) => n.id === tab)?.label}
             </h1>
-            <p style={{ fontSize: 13, color: '#94a3b8' }}>
+            <p style={{ fontSize: 13, color: '#64748b' }}>
               {new Date().toLocaleDateString('en-US', {
                 weekday: 'long',
                 day: 'numeric',
@@ -444,100 +471,58 @@ export function App() {
               })}
             </p>
           </div>
-          <button className="btn btn-ghost" onClick={loadAll}>
-            <RefreshCw size={15} />
-            Refresh
-          </button>
-        </div>
 
-        {/* ==================== TAB 1: DASHBOARD ==================== */}
-        {tab === 'dashboard' && (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-            {/* Daily Briefing Banner */}
-            {(() => {
-              const hr = new Date().getHours();
-              const greeting =
-                hr < 12 ? 'Good Morning' : hr < 18 ? 'Good Afternoon' : 'Good Evening';
-              const pendingCount = tasks.filter((t) => t.status !== 'done').length;
-              const todaySlots = timetable.filter((s) => s.day_of_week === new Date().getDay());
-              return (
-                <div
-                  className="card"
-                  style={{
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                    flexWrap: 'wrap',
-                    gap: 10,
-                    background:
-                      'linear-gradient(90deg, rgba(99,102,241,0.16), rgba(16,185,129,0.10))',
-                    borderColor: 'rgba(99,102,241,0.35)',
-                  }}
-                >
-                  <div style={{ fontSize: 14, fontWeight: 700 }}>
-                    {greeting}! 👋 You have{' '}
-                    <span style={{ color: '#818cf8' }}>{pendingCount} pending tasks</span>
-                    {todaySlots.length > 0 && (
-                      <>
-                        {' '}and{' '}
-                        <span style={{ color: '#38bdf8' }}>
-                          {todaySlots.length} scheduled events today
-                        </span>
-                      </>
-                    )}
-                    .
-                  </div>
-                  {todaySlots.length > 0 && (
-                    <button
-                      className="btn btn-ghost"
-                      style={{ padding: '4px 12px', fontSize: 12 }}
-                      onClick={() => setTab('habits')}
-                    >
-                      View Schedule
-                    </button>
-                  )}
-                </div>
-              );
-            })()}
-
-            <RobotAvatar mood={avatarMood} currentApp={laptopStatus?.current_app} />
-
-            <div className="grid-3">
-              {/* Daily Score Card */}
-              <div
-                className="card"
-                style={{ display: 'flex', alignItems: 'center', gap: 18 }}
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            {nextPrayerChip && tab !== 'islamic' && (
+              <button
+                className="btn btn-ghost"
+                style={{
+                  borderColor: 'rgba(16,185,129,0.35)',
+                  color: '#34d399',
+                  fontFamily: "'Cairo', sans-serif",
+                  padding: '7px 13px',
+                }}
+                onClick={() => setTab('islamic')}
               >
-                <ScoreRing score={scoreInfo.score} />
+                <Moon size={14} /> {nextPrayerChip}
+              </button>
+            )}
+            <button
+              className="btn btn-ghost"
+              style={{ padding: '9px 11px' }}
+              onClick={loadAll}
+              title="Refresh"
+            >
+              <RefreshCw size={15} />
+            </button>
+          </div>
+        </header>
+
+        {/* ==================== 1. HOME (CLEAN BENTO) ==================== */}
+        {tab === 'home' && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+            {/* Unified Hero Overview Card */}
+            <div className="card hero-bento">
+              <ScoreRing score={scoreInfo.score} size={120} />
+
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 12, minWidth: 180 }}>
                 <div>
-                  <div style={{ fontSize: 14, color: '#94a3b8' }}>Daily Score</div>
-                  <div style={{ fontSize: 18, fontWeight: 800, margin: '4px 0' }}>
-                    {scoreInfo.score >= 75
-                      ? 'Great Day 🔥'
-                      : scoreInfo.score >= 45
-                      ? 'Solid Progress 💪'
-                      : 'Needs Focus ⚡'}
+                  <div style={{ fontSize: 12, color: '#64748b', fontWeight: 600 }}>
+                    DAILY PRODUCTIVITY
                   </div>
-                  <div style={{ fontSize: 12, color: '#94a3b8' }}>
-                    Tasks: {tasks.filter((t) => t.status === 'done').length}/{tasks.length}
+                  <div style={{ fontSize: 19, fontWeight: 800 }}>
+                    {scoreInfo.score >= 75
+                      ? 'Strong Momentum 🔥'
+                      : scoreInfo.score >= 45
+                      ? 'Steady Progress 💪'
+                      : 'Time to Focus ⚡'}
                   </div>
                 </div>
-              </div>
 
-              {/* Productive vs Distraction */}
-              <div className="card">
-                <div className="card-title">Screen Time Today (Laptop + Phone)</div>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                   <div>
-                    <div
-                      style={{
-                        display: 'flex',
-                        justifyContent: 'space-between',
-                        fontSize: 13,
-                        marginBottom: 4,
-                      }}
-                    >
-                      <span>Productive & Study</span>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, marginBottom: 4 }}>
+                      <span style={{ color: '#94a3b8' }}>Focused Time</span>
                       <strong style={{ color: '#10b981' }}>
                         {formatDuration(scoreInfo.productiveSeconds)}
                       </strong>
@@ -546,26 +531,15 @@ export function App() {
                       <div
                         className="progress-fill"
                         style={{
-                          width: `${Math.min(
-                            100,
-                            (scoreInfo.productiveSeconds / 14400) * 100
-                          )}%`,
+                          width: `${Math.min(100, (scoreInfo.productiveSeconds / 14400) * 100)}%`,
                           background: '#10b981',
                         }}
                       />
                     </div>
                   </div>
-
                   <div>
-                    <div
-                      style={{
-                        display: 'flex',
-                        justifyContent: 'space-between',
-                        fontSize: 13,
-                        marginBottom: 4,
-                      }}
-                    >
-                      <span>Distractions</span>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, marginBottom: 4 }}>
+                      <span style={{ color: '#94a3b8' }}>Distractions</span>
                       <strong style={{ color: '#ef4444' }}>
                         {formatDuration(scoreInfo.distractionSeconds)}
                       </strong>
@@ -574,10 +548,7 @@ export function App() {
                       <div
                         className="progress-fill"
                         style={{
-                          width: `${Math.min(
-                            100,
-                            (scoreInfo.distractionSeconds / 7200) * 100
-                          )}%`,
+                          width: `${Math.min(100, (scoreInfo.distractionSeconds / 7200) * 100)}%`,
                           background: '#ef4444',
                         }}
                       />
@@ -586,60 +557,26 @@ export function App() {
                 </div>
               </div>
 
-              {/* Live Device Status */}
-              <div className="card">
-                <div className="card-title">Live Device Monitor</div>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                  <div
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: 10,
-                      padding: 10,
-                      borderRadius: 10,
-                      background: '#1b2438',
-                    }}
-                  >
-                    <Laptop size={20} color="#818cf8" />
-                    <div style={{ minWidth: 0, flex: 1 }}>
-                      <div style={{ fontSize: 12, color: '#94a3b8' }}>Laptop</div>
-                      <div
-                        style={{
-                          fontSize: 13,
-                          fontWeight: 700,
-                          whiteSpace: 'nowrap',
-                          overflow: 'hidden',
-                          textOverflow: 'ellipsis',
-                        }}
-                      >
-                        {laptopStatus
-                          ? laptopStatus.is_idle
-                            ? 'Idle (AFK)'
-                            : laptopStatus.current_app || 'Active'
-                          : 'Offline'}
+              {/* Compact Live Devices Status */}
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 8, minWidth: 165 }}>
+                <div className="row-item" style={{ padding: '8px 12px' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
+                    <Laptop size={16} color="#818cf8" />
+                    <div style={{ overflow: 'hidden' }}>
+                      <div style={{ fontSize: 10, color: '#64748b' }}>LAPTOP</div>
+                      <div style={{ fontSize: 12, fontWeight: 700, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: 110 }}>
+                        {laptopStatus ? (laptopStatus.is_idle ? 'Idle' : laptopStatus.current_app || 'Active') : 'Offline'}
                       </div>
                     </div>
                   </div>
-
-                  <div
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: 10,
-                      padding: 10,
-                      borderRadius: 10,
-                      background: '#1b2438',
-                    }}
-                  >
-                    <Smartphone size={20} color="#34d399" />
-                    <div style={{ minWidth: 0, flex: 1 }}>
-                      <div style={{ fontSize: 12, color: '#94a3b8' }}>Phone</div>
-                      <div style={{ fontSize: 13, fontWeight: 700 }}>
-                        {phoneStatus
-                          ? phoneStatus.current_app || 'Active'
-                          : isAndroidNative()
-                          ? 'Ready to track'
-                          : 'Open from Android App'}
+                </div>
+                <div className="row-item" style={{ padding: '8px 12px' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
+                    <Smartphone size={16} color="#34d399" />
+                    <div>
+                      <div style={{ fontSize: 10, color: '#64748b' }}>PHONE</div>
+                      <div style={{ fontSize: 12, fontWeight: 700 }}>
+                        {phoneStatus ? phoneStatus.current_app || 'Active' : isAndroidNative() ? 'Tracking' : 'Standby'}
                       </div>
                     </div>
                   </div>
@@ -647,296 +584,428 @@ export function App() {
               </div>
             </div>
 
-            {/* 4 Life Pillars Quick Summary */}
-            <div className="grid-4">
-              {(Object.keys(CATEGORY_META) as LifeCategory[]).map((cat) => {
-                const catTasks = tasks.filter((t) => t.category === cat);
-                const doneCount = catTasks.filter((t) => t.status === 'done').length;
-                return (
-                  <div
-                    key={cat}
-                    className="card"
-                    style={{ cursor: 'pointer' }}
-                    onClick={() => {
-                      setCatFilter(cat);
-                      setTab('tasks');
-                    }}
-                  >
-                    <div
-                      style={{
-                        color: CATEGORY_META[cat].color,
-                        fontWeight: 800,
-                        fontSize: 14,
-                        marginBottom: 6,
-                      }}
-                    >
-                      {CATEGORY_META[cat].label}
-                    </div>
-                    <div style={{ fontSize: 22, fontWeight: 800 }}>
-                      {doneCount} / {catTasks.length}
-                    </div>
-                    <div style={{ fontSize: 12, color: '#94a3b8' }}>Completed</div>
-                  </div>
-                );
-              })}
-            </div>
-
+            {/* 2-Column Workspace: Today's Tasks | Focus & Companion */}
             <div className="grid-2">
-              <PomodoroTimer />
-
-              {/* Upcoming Tasks with Alarms */}
-              <div className="card">
-                <div className="card-title">
-                  <span>Upcoming Tasks & Alarms</span>
+              <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                <div className="card-title" style={{ marginBottom: 4 }}>
+                  <span>Today's Priorities</span>
                   <button
                     className="btn btn-ghost"
-                    style={{ padding: '4px 10px', fontSize: 12 }}
-                    onClick={() => setTab('tasks')}
+                    style={{ padding: '5px 10px', fontSize: 12 }}
+                    onClick={() => {
+                      setTab('plan');
+                      setPlanSub('tasks');
+                    }}
                   >
-                    View All
+                    See All ({tasks.length})
                   </button>
                 </div>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                  {tasks
-                    .filter((t) => t.status !== 'done')
-                    .slice(0, 4)
-                    .map((t) => (
-                      <div
-                        key={t.id}
-                        style={{
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'space-between',
-                          padding: '10px 12px',
-                          background: '#1b2438',
-                          borderRadius: 10,
-                          gap: 8,
-                        }}
+
+                {tasks.filter((t) => t.status !== 'done').slice(0, 5).map((t) => (
+                  <div key={t.id} className="row-item">
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                      <button
+                        onClick={() => handleToggleTask(t)}
+                        style={{ background: 'none', border: 'none', color: '#64748b', cursor: 'pointer' }}
                       >
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                          <button
-                            onClick={() => handleToggleTask(t)}
+                        <Circle size={19} />
+                      </button>
+                      <div>
+                        <div style={{ fontSize: 14, fontWeight: 600 }}>{t.title}</div>
+                        <div style={{ fontSize: 11, color: CATEGORY_META[t.category].color, marginTop: 2 }}>
+                          {CATEGORY_META[t.category].label}
+                          {t.due_time ? ` • ⏰ ${t.due_time.slice(0, 5)}` : ''}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+
+                {tasks.filter((t) => t.status !== 'done').length === 0 && (
+                  <div style={{ textAlign: 'center', padding: 28, color: '#64748b', fontSize: 13 }}>
+                    All caught up for today! 🎉
+                  </div>
+                )}
+
+                <button
+                  className="btn btn-ghost"
+                  style={{ marginTop: 'auto', borderStyle: 'dashed' }}
+                  onClick={() => setShowAddModal(true)}
+                >
+                  <Plus size={15} /> Quick Add Task
+                </button>
+              </div>
+
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+                <PomodoroTimer />
+                <RobotAvatar mood={avatarMood} currentApp={laptopStatus?.current_app} />
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* ==================== 2. PLAN (TASKS | HABITS | SCHEDULE) ==================== */}
+        {tab === 'plan' && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
+              <div className="segmented">
+                <button
+                  className={`segmented-btn ${planSub === 'tasks' ? 'active' : ''}`}
+                  onClick={() => setPlanSub('tasks')}
+                >
+                  Tasks ({tasks.filter((t) => t.status !== 'done').length})
+                </button>
+                <button
+                  className={`segmented-btn ${planSub === 'habits' ? 'active' : ''}`}
+                  onClick={() => setPlanSub('habits')}
+                >
+                  Habits ({habits.length})
+                </button>
+                <button
+                  className={`segmented-btn ${planSub === 'timetable' ? 'active' : ''}`}
+                  onClick={() => setPlanSub('timetable')}
+                >
+                  Timetable
+                </button>
+              </div>
+
+              {planSub === 'tasks' && (
+                <button className="btn btn-primary" onClick={() => setShowAddModal(true)}>
+                  <Plus size={16} /> New Task
+                </button>
+              )}
+            </div>
+
+            {planSub === 'tasks' && (
+              <>
+                <div className="pill-tabs">
+                  <button
+                    className={`pill-tab ${catFilter === 'all' ? 'active' : ''}`}
+                    onClick={() => setCatFilter('all')}
+                  >
+                    All
+                  </button>
+                  {(Object.keys(CATEGORY_META) as LifeCategory[]).map((cat) => (
+                    <button
+                      key={cat}
+                      className={`pill-tab ${catFilter === cat ? 'active' : ''}`}
+                      onClick={() => setCatFilter(cat)}
+                    >
+                      {CATEGORY_META[cat].label}
+                    </button>
+                  ))}
+                </div>
+
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                  {filteredTasks.map((t) => (
+                    <div
+                      key={t.id}
+                      className="row-item"
+                      style={{ opacity: t.status === 'done' ? 0.55 : 1 }}
+                    >
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                        <button
+                          onClick={() => handleToggleTask(t)}
+                          style={{
+                            background: 'none',
+                            border: 'none',
+                            cursor: 'pointer',
+                            color: t.status === 'done' ? '#10b981' : '#64748b',
+                          }}
+                        >
+                          {t.status === 'done' ? <CheckCircle2 size={21} /> : <Circle size={21} />}
+                        </button>
+                        <div>
+                          <div
                             style={{
-                              background: 'none',
-                              border: 'none',
-                              color: '#94a3b8',
-                              cursor: 'pointer',
+                              fontWeight: 600,
+                              fontSize: 14,
+                              textDecoration: t.status === 'done' ? 'line-through' : 'none',
                             }}
                           >
-                            <Circle size={18} />
-                          </button>
-                          <div>
-                            <div style={{ fontSize: 14, fontWeight: 700 }}>{t.title}</div>
-                            <div style={{ fontSize: 11, color: CATEGORY_META[t.category].color }}>
+                            {t.title}
+                          </div>
+                          <div style={{ display: 'flex', gap: 6, marginTop: 4, flexWrap: 'wrap' }}>
+                            <span
+                              className="badge"
+                              style={{
+                                background: CATEGORY_META[t.category].bg,
+                                color: CATEGORY_META[t.category].color,
+                              }}
+                            >
                               {CATEGORY_META[t.category].label}
-                              {t.due_time ? ` • ⏰ ${t.due_time.slice(0, 5)}` : ''}
-                            </div>
+                            </span>
+                            {t.due_time && (
+                              <span className="badge" style={{ background: 'rgba(251,191,36,0.14)', color: '#fbbf24' }}>
+                                ⏰ {t.due_time.slice(0, 5)}
+                              </span>
+                            )}
+                            {t.is_recurring && (
+                              <span className="badge" style={{ background: 'rgba(255,255,255,0.06)', color: '#94a3b8' }}>
+                                Daily
+                              </span>
+                            )}
                           </div>
                         </div>
                       </div>
-                    ))}
-                  {tasks.filter((t) => t.status !== 'done').length === 0 && (
-                    <div style={{ color: '#94a3b8', fontSize: 13, textAlign: 'center', padding: 20 }}>
-                      All tasks completed! Great job 🎉
+                      <button
+                        className="btn btn-danger"
+                        style={{ padding: '6px 9px' }}
+                        onClick={() => handleDeleteTask(t.id)}
+                      >
+                        <Trash2 size={14} />
+                      </button>
+                    </div>
+                  ))}
+                  {filteredTasks.length === 0 && (
+                    <div className="card" style={{ textAlign: 'center', color: '#64748b', padding: 36 }}>
+                      No tasks in this category yet. Click <strong>New Task</strong> to add one.
+                    </div>
+                  )}
+                </div>
+              </>
+            )}
+
+            {planSub === 'habits' && (
+              <HabitsTimetableView
+                habits={habits}
+                timetable={timetable}
+                onRefresh={loadAll}
+                section="habits"
+              />
+            )}
+
+            {planSub === 'timetable' && (
+              <HabitsTimetableView
+                habits={habits}
+                timetable={timetable}
+                onRefresh={loadAll}
+                section="timetable"
+              />
+            )}
+          </div>
+        )}
+
+        {/* ==================== 3. INSIGHTS (MONITOR | REPORT | GOALS & NOTES) ==================== */}
+        {tab === 'insights' && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+            <div className="segmented">
+              <button
+                className={`segmented-btn ${insightsSub === 'monitor' ? 'active' : ''}`}
+                onClick={() => setInsightsSub('monitor')}
+              >
+                Activity Monitor
+              </button>
+              <button
+                className={`segmented-btn ${insightsSub === 'report' ? 'active' : ''}`}
+                onClick={() => setInsightsSub('report')}
+              >
+                Daily Report & Journal
+              </button>
+              <button
+                className={`segmented-btn ${insightsSub === 'goals_notes' ? 'active' : ''}`}
+                onClick={() => setInsightsSub('goals_notes')}
+              >
+                Goals & Notes
+              </button>
+            </div>
+
+            {insightsSub === 'monitor' && (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+                <div className="pill-tabs">
+                  <button
+                    className={`pill-tab ${deviceFilter === 'all' ? 'active' : ''}`}
+                    onClick={() => setDeviceFilter('all')}
+                  >
+                    All Devices
+                  </button>
+                  <button
+                    className={`pill-tab ${deviceFilter === 'laptop' ? 'active' : ''}`}
+                    onClick={() => setDeviceFilter('laptop')}
+                  >
+                    Laptop 💻
+                  </button>
+                  <button
+                    className={`pill-tab ${deviceFilter === 'phone' ? 'active' : ''}`}
+                    onClick={() => setDeviceFilter('phone')}
+                  >
+                    Phone 📱
+                  </button>
+                </div>
+
+                <div className="card">
+                  <div className="card-title">
+                    <span>Top Apps & Websites Today</span>
+                    <span style={{ fontSize: 12, color: '#64748b' }}>Tap category to re-classify</span>
+                  </div>
+
+                  {filteredActivities.length === 0 ? (
+                    <div style={{ textAlign: 'center', padding: 32, color: '#64748b', fontSize: 13 }}>
+                      No activity logged yet today.
+                    </div>
+                  ) : (
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                      {filteredActivities.map((act, idx) => {
+                        const maxSec = filteredActivities[0]?.seconds || 1;
+                        const pct = Math.max(4, Math.round((act.seconds / maxSec) * 100));
+                        const meta = ACTIVITY_CAT_META[act.category];
+                        return (
+                          <div key={`${act.device_type}-${act.app_name}-${idx}`} className="row-item" style={{ flexDirection: 'column', alignItems: 'stretch', gap: 8 }}>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                                {act.device_type === 'phone' ? (
+                                  <Smartphone size={15} color="#34d399" />
+                                ) : (
+                                  <Laptop size={15} color="#818cf8" />
+                                )}
+                                <strong style={{ fontSize: 14 }}>{act.app_name}</strong>
+                                <span style={{ fontSize: 12, color: '#94a3b8' }}>
+                                  {formatDuration(act.seconds)}
+                                </span>
+                              </div>
+                              <select
+                                className="select"
+                                style={{ width: 'auto', padding: '5px 10px', fontSize: 12 }}
+                                value={act.category}
+                                onChange={(e) =>
+                                  handleRuleChange(act.app_name, e.target.value as ActivityCategory)
+                                }
+                              >
+                                <option value="work">Work</option>
+                                <option value="university">University</option>
+                                <option value="self_dev">Self-Dev</option>
+                                <option value="distraction">Distraction</option>
+                                <option value="neutral">Neutral</option>
+                              </select>
+                            </div>
+                            <div className="progress-track">
+                              <div className="progress-fill" style={{ width: `${pct}%`, background: meta.color }} />
+                            </div>
+                          </div>
+                        );
+                      })}
                     </div>
                   )}
                 </div>
               </div>
-            </div>
-          </div>
-        )}
+            )}
 
-        {/* ==================== TAB 2: TASKS & ALARMS ==================== */}
-        {tab === 'tasks' && (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-            <form className="card" onSubmit={handleAddTask}>
-              <div className="card-title">Add New Task or Reminder</div>
-              <div className="grid-2" style={{ marginBottom: 12 }}>
-                <input
-                  className="input"
-                  placeholder="Task title (e.g. Review university sheet, course, errands...)"
-                  value={newTitle}
-                  onChange={(e) => setNewTitle(e.target.value)}
-                />
-                <div style={{ display: 'flex', gap: 8 }}>
-                  <select
-                    className="select"
-                    value={newCategory}
-                    onChange={(e) => setNewCategory(e.target.value as LifeCategory)}
-                  >
-                    <option value="work">Work</option>
-                    <option value="university">University</option>
-                    <option value="self_dev">Self-Dev</option>
-                    <option value="life">Life</option>
-                  </select>
-                  <select
-                    className="select"
-                    value={newPriority}
-                    onChange={(e) => setNewPriority(e.target.value as Priority)}
-                  >
-                    <option value="high">High Priority</option>
-                    <option value="medium">Medium</option>
-                    <option value="low">Low</option>
-                  </select>
-                </div>
-              </div>
-
-              <div
-                style={{
-                  display: 'flex',
-                  flexWrap: 'wrap',
-                  gap: 12,
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                }}
-              >
-                <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
-                  <label style={{ fontSize: 13, display: 'flex', alignItems: 'center', gap: 6 }}>
-                    <span>Alarm Time:</span>
-                    <input
-                      type="time"
-                      className="input"
-                      style={{ width: 130, padding: '6px 10px' }}
-                      value={newTime}
-                      onChange={(e) => setNewTime(e.target.value)}
-                    />
-                  </label>
-                  <label
-                    style={{
-                      fontSize: 13,
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: 6,
-                      cursor: 'pointer',
-                    }}
-                  >
-                    <input
-                      type="checkbox"
-                      checked={newAlarm}
-                      onChange={(e) => setNewAlarm(e.target.checked)}
-                    />
-                    <Bell size={14} /> Enable Alarm
-                  </label>
-                  <label
-                    style={{
-                      fontSize: 13,
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: 6,
-                      cursor: 'pointer',
-                    }}
-                  >
-                    <input
-                      type="checkbox"
-                      checked={newRecurring}
-                      onChange={(e) => setNewRecurring(e.target.checked)}
-                    />
-                    Repeat Daily
-                  </label>
-                </div>
-
-                <button type="submit" className="btn btn-primary">
-                  <Plus size={16} /> Add Task
-                </button>
-              </div>
-            </form>
-
-            {/* Category Filter Pills */}
-            <div className="pill-tabs">
-              <button
-                className={`pill-tab ${catFilter === 'all' ? 'active' : ''}`}
-                onClick={() => setCatFilter('all')}
-              >
-                All ({tasks.length})
-              </button>
-              {(Object.keys(CATEGORY_META) as LifeCategory[]).map((cat) => (
-                <button
-                  key={cat}
-                  className={`pill-tab ${catFilter === cat ? 'active' : ''}`}
-                  onClick={() => setCatFilter(cat)}
-                >
-                  {CATEGORY_META[cat].label}
-                </button>
-              ))}
-            </div>
-
-            {/* Task List */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-              {filteredTasks.map((t) => (
-                <div
-                  key={t.id}
-                  className="card"
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    gap: 12,
-                    opacity: t.status === 'done' ? 0.6 : 1,
-                  }}
-                >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                    <button
-                      onClick={() => handleToggleTask(t)}
-                      style={{
-                        background: 'none',
-                        border: 'none',
-                        cursor: 'pointer',
-                        color: t.status === 'done' ? '#10b981' : '#94a3b8',
-                      }}
-                    >
-                      {t.status === 'done' ? (
-                        <CheckCircle2 size={22} />
-                      ) : (
-                        <Circle size={22} />
-                      )}
-                    </button>
-                    <div>
-                      <div
-                        style={{
-                          fontWeight: 700,
-                          fontSize: 15,
-                          textDecoration: t.status === 'done' ? 'line-through' : 'none',
-                        }}
-                      >
-                        {t.title}
-                      </div>
-                      <div style={{ display: 'flex', gap: 8, marginTop: 4, flexWrap: 'wrap' }}>
-                        <span
-                          className="badge"
-                          style={{
-                            background: CATEGORY_META[t.category].bg,
-                            color: CATEGORY_META[t.category].color,
-                          }}
-                        >
-                          {CATEGORY_META[t.category].label}
-                        </span>
-                        {t.due_time && (
-                          <span className="badge" style={{ background: '#1b2438', color: '#fbbf24' }}>
-                            ⏰ {t.due_time.slice(0, 5)}
-                          </span>
-                        )}
-                        {t.is_recurring && (
-                          <span className="badge" style={{ background: '#1b2438', color: '#94a3b8' }}>
-                            Daily
-                          </span>
-                        )}
-                      </div>
+            {insightsSub === 'report' && (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+                <div className="grid-3">
+                  <div className="card">
+                    <div style={{ color: '#64748b', fontSize: 12, fontWeight: 600 }}>TASK POINTS</div>
+                    <div style={{ fontSize: 28, fontWeight: 800, color: '#818cf8', marginTop: 4 }}>
+                      +{scoreInfo.taskScore} <span style={{ fontSize: 14, color: '#64748b' }}>/ 50</span>
                     </div>
                   </div>
-                  <button
-                    className="btn btn-danger"
-                    style={{ padding: '6px 10px' }}
-                    onClick={() => handleDeleteTask(t.id)}
-                  >
-                    <Trash2 size={15} />
-                  </button>
+                  <div className="card">
+                    <div style={{ color: '#64748b', fontSize: 12, fontWeight: 600 }}>FOCUS POINTS</div>
+                    <div style={{ fontSize: 28, fontWeight: 800, color: '#10b981', marginTop: 4 }}>
+                      +{scoreInfo.focusScore} <span style={{ fontSize: 14, color: '#64748b' }}>/ 50</span>
+                    </div>
+                  </div>
+                  <div className="card">
+                    <div style={{ color: '#64748b', fontSize: 12, fontWeight: 600 }}>DISTRACTION PENALTY</div>
+                    <div style={{ fontSize: 28, fontWeight: 800, color: '#ef4444', marginTop: 4 }}>
+                      -{scoreInfo.distractionPenalty}
+                    </div>
+                  </div>
                 </div>
-              ))}
-            </div>
+
+                <div className="grid-2">
+                  {/* 7-Day Score Trend */}
+                  <div className="card">
+                    <div className="card-title">
+                      <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                        <Sparkles size={16} color="#fbbf24" /> 7-Day Score Trend
+                      </span>
+                    </div>
+                    <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 8, height: 140, paddingTop: 14 }}>
+                      {Array.from({ length: 7 }, (_, idx) => {
+                        const d = new Date();
+                        d.setDate(d.getDate() - (6 - idx));
+                        const ds = d.toISOString().slice(0, 10);
+                        const todayStr = new Date().toISOString().slice(0, 10);
+                        const found = journals.find((j) => j.journal_date === ds);
+                        const val = ds === todayStr ? scoreInfo.score : found?.score ?? 0;
+                        const label = d.toLocaleDateString('en-US', { weekday: 'short' });
+                        return (
+                          <div key={ds} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, height: '100%', justifyContent: 'flex-end' }}>
+                            <span style={{ fontSize: 11, color: '#cbd5e1', fontWeight: 700 }}>{val}</span>
+                            <div
+                              style={{
+                                width: '100%',
+                                maxWidth: 28,
+                                height: `${Math.max(8, val)}%`,
+                                borderRadius: 7,
+                                background: val >= 75 ? '#10b981' : val >= 45 ? '#6366f1' : '#1e293b',
+                              }}
+                            />
+                            <span style={{ fontSize: 11, color: '#64748b' }}>{label}</span>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* Daily Journal */}
+                  <div className="card">
+                    <div className="card-title">
+                      <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                        <BookOpen size={16} color="#38bdf8" /> Daily Journal & Mood
+                      </span>
+                    </div>
+                    <div style={{ display: 'flex', gap: 6, marginBottom: 10, flexWrap: 'wrap' }}>
+                      {([['great', '🔥 Great'], ['good', '🙂 Good'], ['okay', '😐 Okay'], ['tired', '😴 Tired']] as [MoodType, string][]).map(([m, label]) => (
+                        <button
+                          key={m}
+                          className={`pill-tab ${mood === m ? 'active' : ''}`}
+                          onClick={() => setMood(m)}
+                        >
+                          {label}
+                        </button>
+                      ))}
+                    </div>
+                    <textarea
+                      className="input"
+                      rows={3}
+                      placeholder="Quick reflection on your day..."
+                      value={reflection}
+                      onChange={(e) => setReflection(e.target.value)}
+                      style={{ resize: 'vertical', marginBottom: 10 }}
+                    />
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                      <button
+                        className="btn btn-primary"
+                        onClick={async () => {
+                          await saveDailyJournal({
+                            journal_date: new Date().toISOString().slice(0, 10),
+                            mood,
+                            reflection,
+                            score: scoreInfo.score,
+                          });
+                          setJournalSaved(true);
+                          loadAll();
+                          setTimeout(() => setJournalSaved(false), 3000);
+                        }}
+                      >
+                        Save Reflection
+                      </button>
+                      {journalSaved && <span style={{ color: '#10b981', fontSize: 13 }}>Saved ✅</span>}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {insightsSub === 'goals_notes' && (
+              <NotesGoalsView notes={notes} goals={goals} onRefresh={loadAll} />
+            )}
           </div>
         )}
 
-        {/* ==================== TAB: ISLAMIC & PRAYER (ARABIC RTL) ==================== */}
+        {/* ==================== 4. PRAYER & DEEN (ARABIC RTL) ==================== */}
         {tab === 'islamic' && (
           <IslamicView
             prayerTimes={prayerTimes}
@@ -953,337 +1022,16 @@ export function App() {
           />
         )}
 
-        {/* ==================== TAB: HABITS & TIMETABLE ==================== */}
-        {tab === 'habits' && (
-          <HabitsTimetableView
-            habits={habits}
-            timetable={timetable}
-            onRefresh={loadAll}
-          />
-        )}
-
-        {/* ==================== TAB: NOTES & GOALS ==================== */}
-        {tab === 'notes' && (
-          <NotesGoalsView notes={notes} goals={goals} onRefresh={loadAll} />
-        )}
-
-        {/* ==================== TAB: DEVICES MONITOR ==================== */}
-        {tab === 'monitor' && (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-            <div className="pill-tabs">
-              <button
-                className={`pill-tab ${deviceFilter === 'all' ? 'active' : ''}`}
-                onClick={() => setDeviceFilter('all')}
-              >
-                All (Laptop + Phone)
-              </button>
-              <button
-                className={`pill-tab ${deviceFilter === 'laptop' ? 'active' : ''}`}
-                onClick={() => setDeviceFilter('laptop')}
-              >
-                Laptop 💻
-              </button>
-              <button
-                className={`pill-tab ${deviceFilter === 'phone' ? 'active' : ''}`}
-                onClick={() => setDeviceFilter('phone')}
-              >
-                Phone 📱
-              </button>
-            </div>
-
-            <div className="card">
-              <div className="card-title">
-                <span>Most Used Apps & Websites Today</span>
-                <span style={{ fontSize: 12, color: '#94a3b8' }}>
-                  Re-classify any app anytime
-                </span>
-              </div>
-
-              {filteredActivities.length === 0 ? (
-                <div style={{ textAlign: 'center', padding: 32, color: '#94a3b8' }}>
-                  No activity logged yet today. Make sure <code>tracker.py</code> is running on your laptop or open the Android app.
-                </div>
-              ) : (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-                  {filteredActivities.map((act, idx) => {
-                    const maxSec = filteredActivities[0]?.seconds || 1;
-                    const pct = Math.max(4, Math.round((act.seconds / maxSec) * 100));
-                    const meta = ACTIVITY_CAT_META[act.category];
-                    return (
-                      <div
-                        key={`${act.device_type}-${act.app_name}-${idx}`}
-                        style={{
-                          padding: 12,
-                          borderRadius: 12,
-                          background: '#1b2438',
-                        }}
-                      >
-                        <div
-                          style={{
-                            display: 'flex',
-                            justifyContent: 'space-between',
-                            alignItems: 'center',
-                            gap: 8,
-                            marginBottom: 8,
-                            flexWrap: 'wrap',
-                          }}
-                        >
-                          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                            {act.device_type === 'phone' ? (
-                              <Smartphone size={16} color="#34d399" />
-                            ) : (
-                              <Laptop size={16} color="#818cf8" />
-                            )}
-                            <strong>{act.app_name}</strong>
-                            <span style={{ fontSize: 12, color: '#94a3b8' }}>
-                              {formatDuration(act.seconds)}
-                            </span>
-                          </div>
-
-                          <select
-                            className="select"
-                            style={{ width: 'auto', padding: '4px 10px', fontSize: 12 }}
-                            value={act.category}
-                            onChange={(e) =>
-                              handleRuleChange(
-                                act.app_name,
-                                e.target.value as ActivityCategory
-                              )
-                            }
-                          >
-                            <option value="work">Work</option>
-                            <option value="university">University / Study</option>
-                            <option value="self_dev">Self-Dev</option>
-                            <option value="distraction">Distraction</option>
-                            <option value="neutral">Neutral</option>
-                          </select>
-                        </div>
-
-                        <div className="progress-track">
-                          <div
-                            className="progress-fill"
-                            style={{ width: `${pct}%`, background: meta.color }}
-                          />
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-          </div>
-        )}
-
-        {/* ==================== TAB: END-OF-DAY REPORT ==================== */}
-        {tab === 'report' && (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-            <div
-              className="card"
-              style={{ display: 'flex', alignItems: 'center', gap: 24, flexWrap: 'wrap' }}
-            >
-              <ScoreRing score={scoreInfo.score} size={150} />
-              <div style={{ flex: 1, minWidth: 220 }}>
-                <h2 style={{ fontSize: 20, fontWeight: 800, marginBottom: 8 }}>
-                  End-of-Day Summary & Score
-                </h2>
-                <p style={{ fontSize: 14, color: '#cbd5e1', lineHeight: 1.7 }}>
-                  {scoreInfo.score >= 80
-                    ? 'Outstanding day! You crushed most of your tasks and maintained strong focus across your devices.'
-                    : scoreInfo.score >= 50
-                    ? 'Solid balanced day — trim distractions slightly tomorrow to hit 85+.'
-                    : 'Distractions took over or tasks fell behind today — plan tomorrow tonight and kick off with a Pomodoro session.'}
-                </p>
-              </div>
-            </div>
-
-            <div className="grid-3">
-              <div className="card">
-                <div style={{ color: '#94a3b8', fontSize: 13 }}>Task Points</div>
-                <div style={{ fontSize: 28, fontWeight: 800, color: '#818cf8' }}>
-                  +{scoreInfo.taskScore} / 50
-                </div>
-              </div>
-              <div className="card">
-                <div style={{ color: '#94a3b8', fontSize: 13 }}>Focus Points</div>
-                <div style={{ fontSize: 28, fontWeight: 800, color: '#10b981' }}>
-                  +{scoreInfo.focusScore} / 50
-                </div>
-              </div>
-              <div className="card">
-                <div style={{ color: '#94a3b8', fontSize: 13 }}>Distraction Penalty</div>
-                <div style={{ fontSize: 28, fontWeight: 800, color: '#ef4444' }}>
-                  -{scoreInfo.distractionPenalty}
-                </div>
-              </div>
-            </div>
-
-            <div className="card">
-              <div className="card-title">
-                <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                  <Sparkles size={18} color="#fbbf24" />
-                  Life Pillars Breakdown
-                </span>
-              </div>
-              <div className="grid-2">
-                {(Object.keys(CATEGORY_META) as LifeCategory[]).map((cat) => {
-                  const list = tasks.filter((t) => t.category === cat);
-                  const done = list.filter((t) => t.status === 'done').length;
-                  const pct = list.length ? Math.round((done / list.length) * 100) : 0;
-                  return (
-                    <div key={cat} style={{ padding: 12, background: '#1b2438', borderRadius: 12 }}>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 6 }}>
-                        <strong style={{ color: CATEGORY_META[cat].color }}>
-                          {CATEGORY_META[cat].label}
-                        </strong>
-                        <span>
-                          {done}/{list.length} ({pct}%)
-                        </span>
-                      </div>
-                      <div className="progress-track">
-                        <div
-                          className="progress-fill"
-                          style={{
-                            width: `${pct}%`,
-                            background: CATEGORY_META[cat].color,
-                          }}
-                        />
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Weekly Score Chart + Daily Journal & Mood */}
-            <div className="grid-2">
-              <div className="card">
-                <div className="card-title">7-Day Score Trend</div>
-                <div
-                  style={{
-                    display: 'flex',
-                    alignItems: 'flex-end',
-                    justifyContent: 'space-between',
-                    gap: 8,
-                    height: 140,
-                    paddingTop: 16,
-                  }}
-                >
-                  {(() => {
-                    const todayStr = new Date().toISOString().slice(0, 10);
-                    const days = Array.from({ length: 7 }, (_, idx) => {
-                      const d = new Date();
-                      d.setDate(d.getDate() - (6 - idx));
-                      const ds = d.toISOString().slice(0, 10);
-                      const found = journals.find((j) => j.journal_date === ds);
-                      const val = ds === todayStr ? scoreInfo.score : found?.score ?? 0;
-                      const label = d.toLocaleDateString('en-US', { weekday: 'short' });
-                      return { ds, val, label };
-                    });
-                    return days.map((d) => (
-                      <div
-                        key={d.ds}
-                        style={{
-                          flex: 1,
-                          display: 'flex',
-                          flexDirection: 'column',
-                          alignItems: 'center',
-                          gap: 6,
-                          height: '100%',
-                          justifyContent: 'flex-end',
-                        }}
-                      >
-                        <span style={{ fontSize: 11, color: '#cbd5e1', fontWeight: 700 }}>
-                          {d.val}
-                        </span>
-                        <div
-                          style={{
-                            width: '100%',
-                            maxWidth: 30,
-                            height: `${Math.max(6, d.val)}%`,
-                            borderRadius: 6,
-                            background:
-                              d.val >= 75
-                                ? '#10b981'
-                                : d.val >= 45
-                                ? '#818cf8'
-                                : '#334155',
-                            transition: 'height 0.4s ease',
-                          }}
-                        />
-                        <span style={{ fontSize: 11, color: '#94a3b8' }}>{d.label}</span>
-                      </div>
-                    ));
-                  })()}
-                </div>
-              </div>
-
-              <div className="card">
-                <div className="card-title">
-                  <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                    <BookOpen size={18} color="#38bdf8" />
-                    Daily Journal & Mood
-                  </span>
-                </div>
-                <div style={{ display: 'flex', gap: 8, marginBottom: 10, flexWrap: 'wrap' }}>
-                  {(
-                    [
-                      ['great', '🔥 Great'],
-                      ['good', '🙂 Good'],
-                      ['okay', '😐 Okay'],
-                      ['tired', '😴 Tired'],
-                    ] as [MoodType, string][]
-                  ).map(([m, label]) => (
-                    <button
-                      key={m}
-                      className={`pill-tab ${mood === m ? 'active' : ''}`}
-                      onClick={() => setMood(m)}
-                    >
-                      {label}
-                    </button>
-                  ))}
-                </div>
-                <textarea
-                  className="input"
-                  rows={3}
-                  placeholder="Write a quick reflection: What went well today? What will you improve tomorrow?"
-                  value={reflection}
-                  onChange={(e) => setReflection(e.target.value)}
-                  style={{ resize: 'vertical', marginBottom: 10 }}
-                />
-                <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                  <button
-                    className="btn btn-primary"
-                    onClick={async () => {
-                      await saveDailyJournal({
-                        journal_date: new Date().toISOString().slice(0, 10),
-                        mood,
-                        reflection,
-                        score: scoreInfo.score,
-                      });
-                      setJournalSaved(true);
-                      loadAll();
-                      setTimeout(() => setJournalSaved(false), 3000);
-                    }}
-                  >
-                    Save Reflection
-                  </button>
-                  {journalSaved && (
-                    <span style={{ color: '#10b981', fontSize: 13 }}>Saved ✅</span>
-                  )}
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* ==================== TAB: SETTINGS ==================== */}
+        {/* ==================== 5. SETTINGS ==================== */}
         {tab === 'settings' && (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 18, maxWidth: 680 }}>
             <div className="card">
-              <div className="card-title">Cloud Sync (Supabase) — Laptop & Phone</div>
+              <div className="card-title">Cloud Sync (Supabase)</div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
                 <div>
-                  <label style={{ fontSize: 13, color: '#94a3b8' }}>Supabase Project URL</label>
+                  <label style={{ fontSize: 12, color: '#94a3b8', display: 'block', marginBottom: 4 }}>
+                    Supabase Project URL
+                  </label>
                   <input
                     className="input"
                     placeholder="https://xxxxx.supabase.co"
@@ -1292,18 +1040,20 @@ export function App() {
                   />
                 </div>
                 <div>
-                  <label style={{ fontSize: 13, color: '#94a3b8' }}>Supabase Anon Public Key</label>
+                  <label style={{ fontSize: 12, color: '#94a3b8', display: 'block', marginBottom: 4 }}>
+                    Supabase Publishable / Anon Key
+                  </label>
                   <input
                     className="input"
                     type="password"
-                    placeholder="eyJhbGciOi..."
+                    placeholder="sb_publishable_..."
                     value={sbKey}
                     onChange={(e) => setSbKey(e.target.value)}
                   />
                 </div>
                 <div>
-                  <label style={{ fontSize: 13, color: '#94a3b8' }}>
-                    Local Laptop Tracker URL (Fallback before cloud sync)
+                  <label style={{ fontSize: 12, color: '#94a3b8', display: 'block', marginBottom: 4 }}>
+                    Local Laptop Tracker URL
                   </label>
                   <input
                     className="input"
@@ -1311,12 +1061,12 @@ export function App() {
                     onChange={(e) => setLocalUrl(e.target.value)}
                   />
                 </div>
-                <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
+                <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap', marginTop: 4 }}>
                   <button
                     className="btn btn-primary"
                     onClick={() => {
                       saveSupabaseConfig(sbUrl, sbKey, localUrl);
-                      setSavedMsg('Saved successfully!');
+                      setSavedMsg('Saved!');
                       setTestResult(null);
                       loadAll();
                       setTimeout(() => setSavedMsg(''), 3000);
@@ -1332,7 +1082,7 @@ export function App() {
                       setTestResult(res);
                     }}
                   >
-                    Test Supabase Connection
+                    Test Connection
                   </button>
                   {savedMsg && <span style={{ color: '#10b981', fontSize: 13 }}>{savedMsg}</span>}
                 </div>
@@ -1340,8 +1090,8 @@ export function App() {
                   <div
                     style={{
                       fontSize: 13,
-                      padding: '8px 12px',
-                      borderRadius: 10,
+                      padding: '10px 14px',
+                      borderRadius: 12,
                       background: testResult.ok ? 'rgba(16,185,129,0.14)' : 'rgba(239,68,68,0.14)',
                       color: testResult.ok ? '#34d399' : '#fca5a5',
                     }}
@@ -1354,7 +1104,7 @@ export function App() {
             </div>
 
             <div className="card">
-              <div className="card-title">Notifications & Android Usage Tracking</div>
+              <div className="card-title">Permissions & Audio</div>
               <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
                 <button
                   className="btn btn-ghost"
@@ -1363,18 +1113,12 @@ export function App() {
                     playAlarmSound();
                   }}
                 >
-                  <Volume2 size={16} /> Test Alarm Sound & Notifications
+                  <Volume2 size={15} /> Test Alarm & Notifications
                 </button>
-
                 {isAndroidNative() && (
-                  <button
-                    className="btn btn-primary"
-                    onClick={openAndroidUsageSettings}
-                  >
-                    <ShieldCheck size={16} />
-                    {androidPerm
-                      ? 'Android Usage Access Granted ✅'
-                      : 'Enable Android Usage Access Permission'}
+                  <button className="btn btn-primary" onClick={openAndroidUsageSettings}>
+                    <ShieldCheck size={15} />
+                    {androidPerm ? 'Usage Access Granted ✅' : 'Grant Android Usage Access'}
                   </button>
                 )}
               </div>
@@ -1383,9 +1127,97 @@ export function App() {
         )}
       </main>
 
-      {/* Mobile Bottom Navigation */}
+      {/* Floating Quick-Add Button */}
+      {tab !== 'islamic' && (
+        <button className="fab" onClick={() => setShowAddModal(true)} title="Add New Task">
+          <Plus size={24} />
+        </button>
+      )}
+
+      {/* Clean Quick-Add Task Modal */}
+      {showAddModal && (
+        <div className="modal-backdrop" onClick={() => setShowAddModal(false)}>
+          <form
+            className="modal-card"
+            onClick={(e) => e.stopPropagation()}
+            onSubmit={handleAddTask}
+            style={{ display: 'flex', flexDirection: 'column', gap: 14 }}
+          >
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <h3 style={{ fontSize: 17, fontWeight: 800 }}>New Task & Reminder</h3>
+              <button
+                type="button"
+                className="btn btn-ghost"
+                style={{ padding: 6 }}
+                onClick={() => setShowAddModal(false)}
+              >
+                <X size={16} />
+              </button>
+            </div>
+
+            <input
+              autoFocus
+              className="input"
+              placeholder="What needs to get done?"
+              value={newTitle}
+              onChange={(e) => setNewTitle(e.target.value)}
+            />
+
+            <div className="grid-2" style={{ gap: 10 }}>
+              <select
+                className="select"
+                value={newCategory}
+                onChange={(e) => setNewCategory(e.target.value as LifeCategory)}
+              >
+                <option value="work">Work</option>
+                <option value="university">University</option>
+                <option value="self_dev">Self-Dev</option>
+                <option value="life">Life</option>
+              </select>
+              <select
+                className="select"
+                value={newPriority}
+                onChange={(e) => setNewPriority(e.target.value as Priority)}
+              >
+                <option value="high">High Priority</option>
+                <option value="medium">Medium</option>
+                <option value="low">Low</option>
+              </select>
+            </div>
+
+            <div style={{ display: 'flex', gap: 14, alignItems: 'center', flexWrap: 'wrap' }}>
+              <input
+                type="time"
+                className="input"
+                style={{ width: 135 }}
+                value={newTime}
+                onChange={(e) => setNewTime(e.target.value)}
+              />
+              <label style={{ fontSize: 13, display: 'flex', alignItems: 'center', gap: 6, cursor: 'pointer' }}>
+                <input type="checkbox" checked={newAlarm} onChange={(e) => setNewAlarm(e.target.checked)} />
+                <Bell size={14} /> Alarm
+              </label>
+              <label style={{ fontSize: 13, display: 'flex', alignItems: 'center', gap: 6, cursor: 'pointer' }}>
+                <input type="checkbox" checked={newRecurring} onChange={(e) => setNewRecurring(e.target.checked)} />
+                Repeat Daily
+              </label>
+            </div>
+
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, marginTop: 6 }}>
+              <button type="button" className="btn btn-ghost" onClick={() => setShowAddModal(false)}>
+                Cancel
+              </button>
+              <button type="submit" className="btn btn-primary">
+                Add Task
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* Sleek Floating Mobile Bottom Bar (ALL 5 tabs visible!) */}
       <nav className="bottom-nav">
-        {navItems.slice(0, 6).map((item) => (
+        {navItems.map((item) => (
           <button
             key={item.id}
             className={`bottom-nav-btn ${tab === item.id ? 'active' : ''}`}

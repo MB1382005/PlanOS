@@ -19,12 +19,14 @@ interface Props {
   habits: Habit[];
   timetable: TimetableSlot[];
   onRefresh: () => void;
+  section?: 'habits' | 'timetable' | 'both';
 }
 
 export const HabitsTimetableView: React.FC<Props> = ({
   habits,
   timetable,
   onRefresh,
+  section = 'both',
 }) => {
   const todayStr = new Date().toISOString().slice(0, 10);
   const [selectedDay, setSelectedDay] = useState<number>(new Date().getDay());
@@ -72,6 +74,7 @@ export const HabitsTimetableView: React.FC<Props> = ({
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
       {/* Habits Section */}
+      {(section === 'both' || section === 'habits') && (
       <div className="card">
         <div className="card-title">
           <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -171,8 +174,10 @@ export const HabitsTimetableView: React.FC<Props> = ({
           })}
         </div>
       </div>
+      )}
 
       {/* Weekly Timetable Section */}
+      {(section === 'both' || section === 'timetable') && (
       <div className="card">
         <div className="card-title">
           <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -282,6 +287,7 @@ export const HabitsTimetableView: React.FC<Props> = ({
           )}
         </div>
       </div>
+      )}
     </div>
   );
 };

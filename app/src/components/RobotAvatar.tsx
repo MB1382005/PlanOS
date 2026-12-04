@@ -110,8 +110,8 @@ export const RobotAvatar: React.FC<Props> = ({ mood, currentApp }) => {
         <div
           style={{
             position: 'relative',
-            width: 120,
-            height: 184,
+            width: 88,
+            height: 132,
             flexShrink: 0,
             display: 'flex',
             alignItems: 'center',
@@ -124,13 +124,13 @@ export const RobotAvatar: React.FC<Props> = ({ mood, currentApp }) => {
           <div
             style={{
               position: 'absolute',
-              bottom: 4,
-              width: 96,
-              height: 22,
+              bottom: 2,
+              width: 72,
+              height: 16,
               borderRadius: '50%',
               border: `2px solid ${info.accent}`,
               background: `radial-gradient(circle, ${info.accent}44 0%, transparent 72%)`,
-              boxShadow: `0 0 18px ${info.accent}66`,
+              boxShadow: `0 0 14px ${info.accent}55`,
               transform: 'rotateX(65deg)',
             }}
           />
@@ -138,13 +138,13 @@ export const RobotAvatar: React.FC<Props> = ({ mood, currentApp }) => {
             src={`/avatars/full_${mood}.png`}
             alt={info.title}
             style={{
-              height: 174,
+              height: 126,
               width: 'auto',
               objectFit: 'contain',
               position: 'relative',
               zIndex: 2,
-              transform: 'translateZ(24px)',
-              filter: 'drop-shadow(0 12px 18px rgba(0,0,0,0.65))',
+              transform: 'translateZ(20px)',
+              filter: 'drop-shadow(0 10px 14px rgba(0,0,0,0.6))',
             }}
           />
         </div>
