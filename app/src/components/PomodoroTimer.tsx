@@ -38,8 +38,8 @@ export const PomodoroTimer: React.FC = () => {
     <div className="card">
       <div className="card-title">
         <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <Timer size={18} color="#818cf8" />
-          Focus Timer (Pomodoro)
+          <Timer size={17} color="#191919" />
+          Focus Timer
         </span>
         <div style={{ display: 'flex', gap: 6 }}>
           {[25, 50].map((m) => (
@@ -57,12 +57,12 @@ export const PomodoroTimer: React.FC = () => {
 
       <div
         style={{
-          fontSize: 42,
+          fontSize: 40,
           fontWeight: 800,
           textAlign: 'center',
-          letterSpacing: 2,
-          margin: '12px 0',
-          color: running ? '#818cf8' : '#f1f5f9',
+          letterSpacing: 1.5,
+          margin: '10px 0 14px',
+          color: running ? '#15803D' : '#191919',
         }}
       >
         {mm}:{ss}

@@ -13,7 +13,7 @@ export const ScoreRing: React.FC<Props> = ({ score, size = 136 }) => {
   const offset = circumference - (clamped / 100) * circumference;
 
   const color =
-    clamped >= 75 ? '#10b981' : clamped >= 45 ? '#f59e0b' : '#ef4444';
+    clamped >= 75 ? '#15803D' : clamped >= 45 ? '#B45309' : '#DC2626';
 
   return (
     <div
@@ -31,7 +31,7 @@ export const ScoreRing: React.FC<Props> = ({ score, size = 136 }) => {
           cy={size / 2}
           r={radius}
           fill="none"
-          stroke="#1b2438"
+          stroke="#ECEAE4"
           strokeWidth={stroke}
         />
         <circle

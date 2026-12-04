@@ -12,40 +12,47 @@ interface Props {
 
 const MOOD_INFO: Record<
   AvatarMood,
-  { accent: string; title: string; message: string }
+  { accent: string; bg: string; title: string; message: string }
 > = {
   work: {
-    accent: '#818cf8',
+    accent: '#2563EB',
+    bg: '#F8FAFC',
     title: 'Work Mode 💻',
     message: 'Locked in! Keep up the great focus.',
   },
   university: {
-    accent: '#38bdf8',
-    title: 'Study & University Mode 📚',
+    accent: '#0F766E',
+    bg: '#F7FCFB',
+    title: 'Study Mode 📚',
     message: 'Deep study mode — every minute counts!',
   },
   self_dev: {
-    accent: '#c084fc',
-    title: 'Self-Development Mode 🚀',
+    accent: '#B45309',
+    bg: '#FFFDF7',
+    title: 'Self-Development 🚀',
     message: 'Investing in yourself today — best ROI!',
   },
   distraction: {
-    accent: '#ef4444',
+    accent: '#DC2626',
+    bg: '#FEF8F8',
     title: 'Distraction Alert 😤',
     message: 'Heads up! Time is slipping away — get back on track.',
   },
   idle: {
-    accent: '#64748b',
-    title: 'Idle / Break Mode 😴',
+    accent: '#787670',
+    bg: '#FAF9F6',
+    title: 'Idle / Break 😴',
     message: 'Taking a breather... waiting for you to get back.',
   },
   neutral: {
-    accent: '#10b981',
+    accent: '#15803D',
+    bg: '#FFFFFF',
     title: 'Ready to Assist ✨',
-    message: 'Here with you all day! Upload a .glb 3D model anytime or continue with your avatar.',
+    message: 'Here with you all day! Upload a .glb 3D model anytime.',
   },
   celebrate: {
-    accent: '#fbbf24',
+    accent: '#B45309',
+    bg: '#FFFBEB',
     title: 'Awesome!! 🎉',
     message: 'Task completed! Your daily score is climbing!',
   },
@@ -92,10 +99,10 @@ export const RobotAvatar: React.FC<Props> = ({ mood, currentApp }) => {
       style={{
         display: 'flex',
         alignItems: 'center',
-        gap: 20,
+        gap: 18,
         flexWrap: 'wrap',
-        borderColor: `${info.accent}55`,
-        background: `linear-gradient(135deg, #131a2a 0%, ${info.accent}1c 100%)`,
+        borderColor: '#E6E4DE',
+        background: info.bg,
         perspective: 800,
       }}
     >
@@ -164,12 +171,12 @@ export const RobotAvatar: React.FC<Props> = ({ mood, currentApp }) => {
             {info.title}
           </span>
           {currentApp && (
-            <span className="badge" style={{ background: '#0b0f19', color: '#94a3b8' }}>
+            <span className="badge" style={{ background: '#F1EFEA', color: '#4A4945' }}>
               {currentApp}
             </span>
           )}
         </div>
-        <p style={{ fontSize: 14, color: '#e2e8f0', lineHeight: 1.7, marginBottom: 12 }}>
+        <p style={{ fontSize: 13, color: '#4A4945', lineHeight: 1.6, marginBottom: 12 }}>
           {info.message}
         </p>
 

@@ -119,7 +119,7 @@ export const NotesGoalsView: React.FC<Props> = ({
             return (
               <div
                 key={g.id}
-                style={{ padding: 14, borderRadius: 12, background: '#1b2438' }}
+                style={{ padding: 14, borderRadius: 12, background: '#FAF9F6', border: '1px solid #E6E4DE' }}
               >
                 <div
                   style={{
@@ -256,7 +256,8 @@ export const NotesGoalsView: React.FC<Props> = ({
               style={{
                 padding: 14,
                 borderRadius: 12,
-                background: '#1b2438',
+                background: '#FAF9F6',
+                border: '1px solid #E6E4DE',
                 display: 'flex',
                 flexDirection: 'column',
                 justifyContent: 'space-between',
@@ -296,7 +297,7 @@ export const NotesGoalsView: React.FC<Props> = ({
                   {n.title}
                 </strong>
                 {n.content && (
-                  <p style={{ fontSize: 12, color: '#cbd5e1', lineHeight: 1.5 }}>
+                  <p style={{ fontSize: 12, color: '#4A4945', lineHeight: 1.5 }}>
                     {n.content}
                   </p>
                 )}

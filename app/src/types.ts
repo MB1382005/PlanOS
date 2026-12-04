@@ -49,21 +49,21 @@ export const CATEGORY_META: Record<
   LifeCategory,
   { label: string; color: string; bg: string }
 > = {
-  work: { label: 'Work', color: '#818cf8', bg: 'rgba(99, 102, 241, 0.16)' },
-  university: { label: 'University', color: '#38bdf8', bg: 'rgba(56, 189, 248, 0.16)' },
-  self_dev: { label: 'Self-Dev', color: '#c084fc', bg: 'rgba(168, 85, 247, 0.16)' },
-  life: { label: 'Life', color: '#34d399', bg: 'rgba(16, 185, 129, 0.16)' },
+  work: { label: 'Work', color: '#2563EB', bg: '#EFF6FF' },
+  university: { label: 'University', color: '#0F766E', bg: '#F0FDFA' },
+  self_dev: { label: 'Self-Dev', color: '#B45309', bg: '#FFFBEB' },
+  life: { label: 'Life', color: '#15803D', bg: '#F0FDF4' },
 };
 
 export const ACTIVITY_CAT_META: Record<
   ActivityCategory,
   { label: string; color: string }
 > = {
-  work: { label: 'Work', color: '#818cf8' },
-  university: { label: 'University / Study', color: '#38bdf8' },
-  self_dev: { label: 'Self-Dev', color: '#c084fc' },
-  distraction: { label: 'Distraction', color: '#ef4444' },
-  neutral: { label: 'Neutral', color: '#94a3b8' },
+  work: { label: 'Work', color: '#2563EB' },
+  university: { label: 'University / Study', color: '#0F766E' },
+  self_dev: { label: 'Self-Dev', color: '#B45309' },
+  distraction: { label: 'Distraction', color: '#DC2626' },
+  neutral: { label: 'Neutral', color: '#787670' },
 };
 
 export interface Habit {

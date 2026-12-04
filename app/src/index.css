@@ -1,24 +1,21 @@
 :root {
-  --bg: #080a0f;
-  --bg-glow: radial-gradient(circle at 15% 10%, rgba(99, 102, 241, 0.14), transparent 40%),
-             radial-gradient(circle at 85% 20%, rgba(16, 185, 129, 0.10), transparent 38%);
-  --surface: rgba(18, 22, 34, 0.78);
-  --surface-solid: #121622;
-  --surface-2: rgba(28, 34, 52, 0.72);
-  --border: rgba(255, 255, 255, 0.08);
-  --border-hover: rgba(255, 255, 255, 0.16);
-  --text: #f8fafc;
-  --text-soft: #cbd5e1;
-  --muted: #64748b;
-  --primary: #6366f1;
-  --primary-soft: rgba(99, 102, 241, 0.16);
-  --success: #10b981;
-  --warning: #f59e0b;
-  --danger: #ef4444;
-  --info: #38bdf8;
-  --purple: #a855f7;
-  --radius: 20px;
-  --radius-sm: 12px;
+  --bg: #F7F6F3;
+  --sidebar-bg: #F1EFEA;
+  --surface: #FFFFFF;
+  --surface-2: #F7F6F3;
+  --border: #E6E4DE;
+  --border-hover: #D4D1C8;
+  --text: #191919;
+  --text-soft: #4A4945;
+  --muted: #787670;
+  --primary: #191919;
+  --primary-hover: #323232;
+  --success: #15803D;
+  --warning: #B45309;
+  --danger: #DC2626;
+  --info: #2563EB;
+  --radius: 16px;
+  --radius-sm: 10px;
 }
 
 * {
@@ -29,14 +26,13 @@
 }
 
 body {
-  font-family: 'Inter', 'Cairo', system-ui, -apple-system, sans-serif;
+  font-family: 'Plus Jakarta Sans', 'Cairo', system-ui, -apple-system, sans-serif;
   background-color: var(--bg);
-  background-image: var(--bg-glow);
-  background-attachment: fixed;
   color: var(--text);
   min-height: 100vh;
   overflow-x: hidden;
   line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
 }
 
 button, input, select, textarea {
@@ -48,16 +44,15 @@ button, input, select, textarea {
   min-height: 100vh;
 }
 
-/* ==================== DESKTOP SIDEBAR ==================== */
+/* ==================== DESKTOP SIDEBAR (NOTION STYLE) ==================== */
 .sidebar {
-  width: 244px;
-  background: rgba(12, 15, 24, 0.85);
-  backdrop-filter: blur(20px);
+  width: 240px;
+  background: var(--sidebar-bg);
   border-right: 1px solid var(--border);
-  padding: 24px 14px;
+  padding: 20px 12px;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 4px;
   position: sticky;
   top: 0;
   height: 100vh;
@@ -67,98 +62,98 @@ button, input, select, textarea {
 .brand {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 4px 10px 22px;
+  gap: 10px;
+  padding: 6px 10px 18px;
   margin-bottom: 8px;
   border-bottom: 1px solid var(--border);
 }
 
 .brand-icon {
-  width: 38px;
-  height: 38px;
-  border-radius: 12px;
-  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: #191919;
   display: grid;
   place-items: center;
-  color: white;
+  color: #FFFFFF;
   font-weight: 800;
-  font-size: 18px;
-  box-shadow: 0 8px 24px rgba(99, 102, 241, 0.35);
+  font-size: 16px;
 }
 
 .nav-btn {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 11px 14px;
-  border-radius: 13px;
+  gap: 11px;
+  padding: 9px 12px;
+  border-radius: 10px;
   border: 1px solid transparent;
   background: transparent;
-  color: #94a3b8;
+  color: var(--text-soft);
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.18s ease;
+  transition: background 0.15s ease, color 0.15s ease;
   width: 100%;
   text-align: left;
 }
 
 .nav-btn:hover {
-  background: rgba(255, 255, 255, 0.04);
+  background: rgba(25, 25, 25, 0.05);
   color: var(--text);
 }
 
 .nav-btn.active {
-  background: var(--primary-soft);
-  color: #c7d2fe;
-  border-color: rgba(99, 102, 241, 0.3);
+  background: #FFFFFF;
+  color: #191919;
+  border-color: var(--border);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
 }
 
 .main-content {
   flex: 1;
-  padding: 28px 32px;
-  max-width: 1120px;
+  padding: 32px 36px;
+  max-width: 1080px;
   margin: 0 auto;
   width: 100%;
   padding-bottom: 110px;
 }
 
-/* ==================== MOBILE BOTTOM BAR ==================== */
+/* ==================== MOBILE FLOATING BAR ==================== */
 .bottom-nav {
   display: none;
   position: fixed;
   bottom: 12px;
   left: 12px;
   right: 12px;
-  background: rgba(15, 19, 30, 0.92);
-  backdrop-filter: blur(22px);
-  border: 1px solid var(--border-hover);
-  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(18px);
+  border: 1px solid var(--border);
+  border-radius: 18px;
   z-index: 60;
-  padding: 8px 6px;
+  padding: 6px;
   justify-content: space-around;
-  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.08);
 }
 
 .bottom-nav-btn {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
+  gap: 3px;
   background: none;
   border: none;
-  color: #64748b;
+  color: var(--muted);
   font-size: 11px;
   font-weight: 600;
   cursor: pointer;
   padding: 6px 10px;
-  border-radius: 14px;
-  transition: all 0.18s ease;
+  border-radius: 12px;
+  transition: all 0.15s ease;
 }
 
 .bottom-nav-btn.active {
-  color: #a5b4fc;
-  background: rgba(99, 102, 241, 0.14);
+  color: #191919;
+  background: #F1EFEA;
 }
 
 @media (max-width: 768px) {
@@ -169,28 +164,35 @@ button, input, select, textarea {
     display: flex;
   }
   .main-content {
-    padding: 18px 16px;
+    padding: 20px 16px;
     padding-bottom: 105px;
   }
 }
 
-/* ==================== LAYOUT GRIDS ==================== */
+/* ==================== GRIDS ==================== */
 .grid-2 {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 18px;
+  gap: 16px;
 }
 
 .grid-3 {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 18px;
+  gap: 16px;
 }
 
 .grid-4 {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 14px;
+  gap: 12px;
+}
+
+.hero-bento {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 24px;
+  align-items: center;
 }
 
 @media (max-width: 920px) {
@@ -199,29 +201,30 @@ button, input, select, textarea {
   }
 }
 
-@media (max-width: 640px) {
-  .grid-2, .grid-3 {
+@media (max-width: 720px) {
+  .grid-2, .grid-3, .hero-bento {
     grid-template-columns: 1fr;
+  }
+  .hero-bento {
+    justify-items: center;
+    text-align: center;
+  }
+  .hero-bento > div {
+    width: 100%;
   }
 }
 
 /* ==================== CARDS ==================== */
 .card {
   background: var(--surface);
-  backdrop-filter: blur(16px);
   border: 1px solid var(--border);
   border-radius: var(--radius);
   padding: 20px;
-  transition: border-color 0.2s ease, transform 0.2s ease;
-}
-
-.card-interactive:hover {
-  border-color: var(--border-hover);
-  transform: translateY(-2px);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
 }
 
 .card-title {
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 700;
   color: var(--text);
   margin-bottom: 14px;
@@ -234,96 +237,96 @@ button, input, select, textarea {
 /* ==================== SEGMENTED CONTROL ==================== */
 .segmented {
   display: inline-flex;
-  background: rgba(15, 19, 30, 0.85);
-  border: 1px solid var(--border);
-  padding: 4px;
-  border-radius: 14px;
-  gap: 4px;
+  background: #ECEAE4;
+  padding: 3px;
+  border-radius: 12px;
+  gap: 2px;
   flex-wrap: wrap;
 }
 
 .segmented-btn {
-  padding: 8px 16px;
-  border-radius: 10px;
+  padding: 7px 15px;
+  border-radius: 9px;
   border: none;
   background: transparent;
-  color: #94a3b8;
+  color: var(--text-soft);
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.18s ease;
+  transition: all 0.15s ease;
 }
 
 .segmented-btn.active {
-  background: var(--primary);
-  color: #ffffff;
-  box-shadow: 0 4px 14px rgba(99, 102, 241, 0.35);
+  background: #FFFFFF;
+  color: #191919;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
 }
 
 /* ==================== INPUTS & BUTTONS ==================== */
 .input, .select {
   width: 100%;
-  background: rgba(10, 13, 22, 0.85);
+  background: #FAF9F6;
   border: 1px solid var(--border);
   color: var(--text);
-  padding: 11px 14px;
+  padding: 10px 13px;
   border-radius: var(--radius-sm);
   font-size: 14px;
   outline: none;
-  transition: border-color 0.18s ease;
+  transition: border-color 0.15s ease, background 0.15s ease;
 }
 
 .input:focus, .select:focus {
-  border-color: var(--primary);
+  border-color: #191919;
+  background: #FFFFFF;
 }
 
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  padding: 10px 16px;
+  gap: 7px;
+  padding: 9px 15px;
   border-radius: var(--radius-sm);
   border: none;
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 600;
   cursor: pointer;
-  transition: all 0.18s ease;
+  transition: all 0.15s ease;
 }
 
 .btn:active {
-  transform: scale(0.97);
+  transform: scale(0.98);
 }
 
 .btn-primary {
-  background: linear-gradient(135deg, #6366f1, #4f46e5);
-  color: white;
-  box-shadow: 0 6px 18px rgba(99, 102, 241, 0.28);
+  background: #191919;
+  color: #FFFFFF;
 }
 
 .btn-primary:hover {
-  filter: brightness(1.08);
+  background: #333333;
 }
 
 .btn-ghost {
-  background: rgba(255, 255, 255, 0.05);
+  background: #FFFFFF;
   color: var(--text-soft);
   border: 1px solid var(--border);
 }
 
 .btn-ghost:hover {
-  background: rgba(255, 255, 255, 0.09);
+  background: #F7F6F3;
   color: var(--text);
+  border-color: var(--border-hover);
 }
 
 .btn-danger {
-  background: rgba(239, 68, 68, 0.12);
-  color: #fca5a5;
-  border: 1px solid rgba(239, 68, 68, 0.25);
+  background: #FEF2F2;
+  color: #DC2626;
+  border: 1px solid #FECACA;
 }
 
 .btn-danger:hover {
-  background: rgba(239, 68, 68, 0.22);
+  background: #FEE2E2;
 }
 
 /* ==================== LIST ROWS & BADGES ==================== */
@@ -332,15 +335,15 @@ button, input, select, textarea {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 13px 15px;
-  border-radius: 14px;
-  background: rgba(255, 255, 255, 0.03);
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #FAF9F6;
   border: 1px solid var(--border);
   transition: background 0.15s ease, border-color 0.15s ease;
 }
 
 .row-item:hover {
-  background: rgba(255, 255, 255, 0.055);
+  background: #F4F2EC;
   border-color: var(--border-hover);
 }
 
@@ -348,7 +351,7 @@ button, input, select, textarea {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 3px 10px;
+  padding: 3px 9px;
   border-radius: 999px;
   font-size: 11px;
   font-weight: 700;
@@ -357,7 +360,7 @@ button, input, select, textarea {
 .progress-track {
   width: 100%;
   height: 7px;
-  background: rgba(255, 255, 255, 0.06);
+  background: #ECEAE4;
   border-radius: 999px;
   overflow: hidden;
 }
@@ -365,12 +368,12 @@ button, input, select, textarea {
 .progress-fill {
   height: 100%;
   border-radius: 999px;
-  transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: width 0.4s ease;
 }
 
 .pill-tabs {
   display: flex;
-  gap: 8px;
+  gap: 6px;
   flex-wrap: wrap;
 }
 
@@ -378,8 +381,8 @@ button, input, select, textarea {
   padding: 6px 13px;
   border-radius: 999px;
   border: 1px solid var(--border);
-  background: rgba(255, 255, 255, 0.03);
-  color: #94a3b8;
+  background: #FFFFFF;
+  color: var(--text-soft);
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
@@ -387,46 +390,46 @@ button, input, select, textarea {
 }
 
 .pill-tab.active {
-  background: var(--primary);
-  border-color: var(--primary);
-  color: white;
+  background: #191919;
+  border-color: #191919;
+  color: #FFFFFF;
 }
 
-/* ==================== FLOATING ACTION BUTTON & MODAL ==================== */
+/* ==================== FAB & MODAL ==================== */
 .fab {
   position: fixed;
-  bottom: 28px;
-  right: 28px;
-  width: 54px;
-  height: 54px;
-  border-radius: 18px;
+  bottom: 26px;
+  right: 26px;
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
   border: none;
-  background: linear-gradient(135deg, #6366f1, #8b5cf6);
-  color: white;
+  background: #191919;
+  color: #FFFFFF;
   display: grid;
   place-items: center;
   cursor: pointer;
-  box-shadow: 0 12px 28px rgba(99, 102, 241, 0.45);
+  box-shadow: 0 10px 24px rgba(25, 25, 25, 0.22);
   z-index: 55;
-  transition: transform 0.18s ease;
+  transition: transform 0.15s ease;
 }
 
 .fab:hover {
-  transform: scale(1.06);
+  transform: scale(1.05);
 }
 
 @media (max-width: 768px) {
   .fab {
-    bottom: 84px;
-    right: 18px;
+    bottom: 82px;
+    right: 16px;
   }
 }
 
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(4, 6, 12, 0.75);
-  backdrop-filter: blur(8px);
+  background: rgba(25, 25, 25, 0.35);
+  backdrop-filter: blur(4px);
   display: grid;
   place-items: center;
   z-index: 100;
@@ -435,28 +438,10 @@ button, input, select, textarea {
 
 .modal-card {
   width: 100%;
-  max-width: 480px;
-  background: #111624;
-  border: 1px solid var(--border-hover);
-  border-radius: 22px;
-  padding: 24px;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
-}
-
-.hero-bento {
-  display: grid;
-  grid-template-columns: auto 1fr auto;
-  gap: 24px;
-  align-items: center;
-}
-
-@media (max-width: 720px) {
-  .hero-bento {
-    grid-template-columns: 1fr;
-    justify-items: center;
-    text-align: center;
-  }
-  .hero-bento > div {
-    width: 100%;
-  }
+  max-width: 460px;
+  background: #FFFFFF;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 22px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.14);
 }

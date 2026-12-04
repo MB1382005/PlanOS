@@ -1,10 +1,10 @@
 {
-  "name": "PlanOS — Daily Organizer & Productivity Tracker",
+  "name": "PlanOS — Daily Organizer",
   "short_name": "PlanOS",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0b0f19",
-  "theme_color": "#0b0f19",
+  "background_color": "#F7F6F3",
+  "theme_color": "#F7F6F3",
   "dir": "ltr",
   "lang": "en"
 }

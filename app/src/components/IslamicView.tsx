@@ -171,8 +171,8 @@ export const IslamicView: React.FC<Props> = ({
       <div
         className="card"
         style={{
-          background: 'linear-gradient(135deg, rgba(16,185,129,0.18), rgba(15,23,42,0.95))',
-          borderColor: 'rgba(16,185,129,0.4)',
+          background: '#F0FDF4',
+          borderColor: '#BBF7D0',
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
@@ -181,15 +181,15 @@ export const IslamicView: React.FC<Props> = ({
         }}
       >
         <div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: '#34d399', fontWeight: 800 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: '#15803D', fontWeight: 800 }}>
             <Moon size={18} />
             <span>الصلاة القادمة: {nextPrayer ? nextPrayer.label : 'جاري التحميل...'}</span>
           </div>
           {nextPrayer && (
-            <div style={{ fontSize: 24, fontWeight: 800, marginTop: 4 }}>
+            <div style={{ fontSize: 24, fontWeight: 800, marginTop: 4, color: '#191919' }}>
               {nextPrayer.time}
               {(nextPrayer.diffH > 0 || nextPrayer.diffM > 0) && (
-                <span style={{ fontSize: 13, color: '#94a3b8', marginRight: 10 }}>
+                <span style={{ fontSize: 13, color: '#4A4945', marginRight: 10 }}>
                   (متبقي {nextPrayer.diffH > 0 ? `${nextPrayer.diffH}س ` : ''}
                   {nextPrayer.diffM} دقيقة)
                 </span>
@@ -242,9 +242,9 @@ export const IslamicView: React.FC<Props> = ({
                 style={{
                   padding: '14px 12px',
                   borderRadius: 12,
-                  border: done ? '1px solid #10b981' : '1px solid #25304a',
-                  background: done ? 'rgba(16,185,129,0.16)' : '#1b2438',
-                  color: '#f1f5f9',
+                  border: done ? '1px solid #15803D' : '1px solid #E6E4DE',
+                  background: done ? '#F0FDF4' : '#FAF9F6',
+                  color: '#191919',
                   cursor: 'pointer',
                   display: 'flex',
                   flexDirection: 'column',
@@ -252,9 +252,9 @@ export const IslamicView: React.FC<Props> = ({
                   gap: 6,
                 }}
               >
-                {done ? <CheckCircle2 size={22} color="#10b981" /> : <Circle size={22} color="#64748b" />}
+                {done ? <CheckCircle2 size={22} color="#15803D" /> : <Circle size={22} color="#9E9C96" />}
                 <strong style={{ fontSize: 15 }}>{p.label}</strong>
-                <span style={{ fontSize: 13, color: done ? '#34d399' : '#94a3b8' }}>{timeVal}</span>
+                <span style={{ fontSize: 13, color: done ? '#15803D' : '#787670' }}>{timeVal}</span>
               </button>
             );
           })}
@@ -364,16 +364,16 @@ export const IslamicView: React.FC<Props> = ({
                     alignItems: 'center',
                     padding: '10px 14px',
                     borderRadius: 10,
-                    border: done ? '1px solid #10b981' : '1px solid #25304a',
-                    background: done ? 'rgba(16,185,129,0.14)' : '#1b2438',
-                    color: '#f1f5f9',
+                    border: done ? '1px solid #15803D' : '1px solid #E6E4DE',
+                    background: done ? '#F0FDF4' : '#FAF9F6',
+                    color: '#191919',
                     cursor: 'pointer',
                     fontSize: 13,
                     fontWeight: 700,
                   }}
                 >
                   <span>{item.label}</span>
-                  <span className="badge" style={{ background: '#0b0f19', color: done ? '#34d399' : '#fbbf24' }}>
+                  <span className="badge" style={{ background: '#FFFFFF', color: done ? '#15803D' : '#4A4945', border: '1px solid #E6E4DE' }}>
                     {count} / {item.target}
                   </span>
                 </button>
@@ -414,8 +414,8 @@ export const IslamicView: React.FC<Props> = ({
                 style={{
                   padding: '12px 14px',
                   borderRadius: 12,
-                  background: done ? 'rgba(16,185,129,0.12)' : '#1b2438',
-                  border: done ? '1px solid rgba(16,185,129,0.4)' : '1px solid transparent',
+                  background: done ? '#F0FDF4' : '#FAF9F6',
+                  border: done ? '1px solid #BBF7D0' : '1px solid #E6E4DE',
                   cursor: 'pointer',
                   display: 'flex',
                   justifyContent: 'space-between',
@@ -423,15 +423,16 @@ export const IslamicView: React.FC<Props> = ({
                   gap: 12,
                 }}
               >
-                <span style={{ fontSize: 14, lineHeight: 1.7, color: done ? '#94a3b8' : '#f1f5f9' }}>
+                <span style={{ fontSize: 14, lineHeight: 1.7, color: done ? '#787670' : '#191919' }}>
                   {z.text}
                 </span>
                 <span
                   className="badge"
                   style={{
                     flexShrink: 0,
-                    background: done ? '#10b981' : '#0b0f19',
-                    color: done ? '#0b0f19' : '#34d399',
+                    background: done ? '#15803D' : '#FFFFFF',
+                    color: done ? '#FFFFFF' : '#15803D',
+                    border: done ? 'none' : '1px solid #E6E4DE',
                   }}
                 >
                   {done ? 'تم ✓' : `${cur} / ${z.target}`}

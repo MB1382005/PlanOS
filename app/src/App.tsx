@@ -477,8 +477,9 @@ export function App() {
               <button
                 className="btn btn-ghost"
                 style={{
-                  borderColor: 'rgba(16,185,129,0.35)',
-                  color: '#34d399',
+                  borderColor: '#BBF7D0',
+                  background: '#F0FDF4',
+                  color: '#15803D',
                   fontFamily: "'Cairo', sans-serif",
                   padding: '7px 13px',
                 }}
@@ -736,12 +737,12 @@ export function App() {
                               {CATEGORY_META[t.category].label}
                             </span>
                             {t.due_time && (
-                              <span className="badge" style={{ background: 'rgba(251,191,36,0.14)', color: '#fbbf24' }}>
+                              <span className="badge" style={{ background: '#FFFBEB', color: '#B45309' }}>
                                 ⏰ {t.due_time.slice(0, 5)}
                               </span>
                             )}
                             {t.is_recurring && (
-                              <span className="badge" style={{ background: 'rgba(255,255,255,0.06)', color: '#94a3b8' }}>
+                              <span className="badge" style={{ background: '#F1EFEA', color: '#4A4945' }}>
                                 Daily
                               </span>
                             )}
@@ -932,17 +933,17 @@ export function App() {
                         const label = d.toLocaleDateString('en-US', { weekday: 'short' });
                         return (
                           <div key={ds} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, height: '100%', justifyContent: 'flex-end' }}>
-                            <span style={{ fontSize: 11, color: '#cbd5e1', fontWeight: 700 }}>{val}</span>
+                            <span style={{ fontSize: 11, color: '#4A4945', fontWeight: 700 }}>{val}</span>
                             <div
                               style={{
                                 width: '100%',
                                 maxWidth: 28,
                                 height: `${Math.max(8, val)}%`,
                                 borderRadius: 7,
-                                background: val >= 75 ? '#10b981' : val >= 45 ? '#6366f1' : '#1e293b',
+                                background: val >= 75 ? '#15803D' : val >= 45 ? '#191919' : '#D4D1C8',
                               }}
                             />
-                            <span style={{ fontSize: 11, color: '#64748b' }}>{label}</span>
+                            <span style={{ fontSize: 11, color: '#787670' }}>{label}</span>
                           </div>
                         );
                       })}

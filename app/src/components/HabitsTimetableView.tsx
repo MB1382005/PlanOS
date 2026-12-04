@@ -122,10 +122,10 @@ export const HabitsTimetableView: React.FC<Props> = ({
                   justifyContent: 'space-between',
                   padding: '12px 14px',
                   borderRadius: 12,
-                  background: '#1b2438',
+                  background: doneToday ? '#F0FDF4' : '#FAF9F6',
                   border: doneToday
-                    ? '1px solid rgba(16, 185, 129, 0.45)'
-                    : '1px solid transparent',
+                    ? '1px solid #BBF7D0'
+                    : '1px solid #E6E4DE',
                 }}
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
@@ -154,7 +154,7 @@ export const HabitsTimetableView: React.FC<Props> = ({
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                   <span
                     className="badge"
-                    style={{ background: 'rgba(245, 158, 11, 0.16)', color: '#fbbf24' }}
+                    style={{ background: '#FFFBEB', color: '#B45309' }}
                   >
                     🔥 {h.streak}d
                   </span>
@@ -253,14 +253,15 @@ export const HabitsTimetableView: React.FC<Props> = ({
                   alignItems: 'center',
                   justifyContent: 'space-between',
                   padding: '10px 14px',
-                  borderRadius: 10,
-                  background: '#1b2438',
+                  borderRadius: 12,
+                  background: '#FAF9F6',
+                  border: '1px solid #E6E4DE',
                 }}
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                   <span
                     className="badge"
-                    style={{ background: '#0b0f19', color: '#38bdf8' }}
+                    style={{ background: '#FFFFFF', color: '#191919', border: '1px solid #E6E4DE' }}
                   >
                     {slot.start_time.slice(0, 5)}
                   </span>
