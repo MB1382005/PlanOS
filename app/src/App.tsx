@@ -192,8 +192,9 @@ export function App() {
             });
           }
           const phoneSummaries: ActivitySummary[] = androidUsage.apps
-            .filter((app) => app.totalTimeInForegroundMs > 60000)
-            .slice(0, 15)
+            .filter((app) => app.totalTimeInForegroundMs > 30000)
+            .sort((x, y) => y.totalTimeInForegroundMs - x.totalTimeInForegroundMs)
+            .slice(0, 20)
             .map((app) => ({
               app_name: app.appName || app.packageName,
               device_type: 'phone',
@@ -208,6 +209,24 @@ export function App() {
                 (x, y) => y.seconds - x.seconds
               );
             });
+            // Sync Xiaomi phone usage snapshot to Supabase so Laptop sees it live!
+            await sb
+              .from('activity_logs')
+              .delete()
+              .eq('log_date', todayStr)
+              .eq('device_type', 'phone');
+            await sb.from('activity_logs').insert(
+              phoneSummaries.map((p) => ({
+                log_date: todayStr,
+                device_type: 'phone',
+                app_name: p.app_name,
+                window_title: p.top_title || '',
+                category: p.category,
+                duration_seconds: p.seconds,
+                is_idle: false,
+                recorded_at: new Date().toISOString(),
+              }))
+            );
           }
         }
       }
@@ -502,6 +521,32 @@ export function App() {
         {/* ==================== 1. HOME (CLEAN BENTO) ==================== */}
         {tab === 'home' && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+            {isAndroidNative() && !androidPerm && (
+              <div
+                className="card"
+                style={{
+                  background: '#FFFBEB',
+                  borderColor: '#FDE68A',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: 12,
+                  flexWrap: 'wrap',
+                }}
+              >
+                <div style={{ fontSize: 13, color: '#92400E', fontWeight: 600 }}>
+                  📱 Enable <strong>Usage Access</strong> so PlanOS can track your Xiaomi apps & sync with your laptop.
+                </div>
+                <button
+                  className="btn btn-primary"
+                  style={{ padding: '7px 14px', fontSize: 12 }}
+                  onClick={openAndroidUsageSettings}
+                >
+                  Grant Permission
+                </button>
+              </div>
+            )}
+
             {/* Unified Hero Overview Card */}
             <div className="card hero-bento">
               <ScoreRing score={scoreInfo.score} size={120} />

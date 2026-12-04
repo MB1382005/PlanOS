@@ -164,7 +164,7 @@ button, input, select, textarea {
     display: flex;
   }
   .main-content {
-    padding: 20px 16px;
+    padding: calc(18px + env(safe-area-inset-top, 0px)) 16px;
     padding-bottom: 105px;
   }
 }
